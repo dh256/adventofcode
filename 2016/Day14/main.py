@@ -1,110 +1,50 @@
-from dataclasses import dataclass
-from collections import deque
+import hashlib
+import re
 
-@dataclass
-class Point:
-    x: int
-    y: int
-    
-    def __add__(self,p:Point) -> Point:
-        return Point(self.x + p.x, self.y + p.y)
-    
-    def neighbours(self) -> list[Point]:
-        offsets: list[Point] = [Point(1,0),Point(-1,0),Point(0,1),Point(0,-1)]
-        if self.x == 0:
-            offsets.remove(Point(-1,0))
-        
-        if self.y == 0:
-            offsets.remove(Point(0,-1))
-            
-        return [self + p for p in offsets]
+def calculate_stretch_hash(salt: str, index: int) -> str:
+    next_val: str = f'{salt}{index}'
+    for _ in range(0,2017):
+        next_val = hashlib.md5(next_val.encode()).hexdigest()
+    return next_val
 
-    def __hash__(self):
-        return hash((self.x, self.y))
-    
-    def __eq__(self, p: Point) -> bool:
-        return self.x == p.x and self.y == p.y
+def solution(salt: str, part: int) -> int:
+    hash_digests: dict[int, str] = {}       # cache of hash digests {salt+index}
+    keys_found: int = 0                     
+    regex_three_chars: str = '(.)\\1{2}'
+    index: int = 0
+    while True: 
+        # get next hash_digest from hash_digests
+        if index not in hash_digests.keys():
+            hash_digests[index] = calculate_stretch_hash(salt, index) if part == 2 else hashlib.md5(f'{salt}{index}'.encode()).hexdigest()
+        hash_digest = hash_digests[index]
+        
+        # check if hash_digest a possible candidate (3 repeating chars)
+        # if so, search next 1000 hash_digests for 5 repeating chars
+        # if one found, increment keys_found by 1 and stop looking. 
+        # if keys_found is 64 return current index as answer 
+        is_candidate: re.Match[str] | None = re.search(regex_three_chars,hash_digest)
+        if is_candidate:
+            char: str = hash_digest[is_candidate.span(0)[0]]
+            regex_five_chars: str = f'({char})\\1{{4}}'
+            for i in range(index+1,index+1001):
+                if i not in hash_digests.keys():
+                    hash_digests[i] = calculate_stretch_hash(salt, i) if part == 2 else hashlib.md5(f'{salt}{i}'.encode()).hexdigest()
+                hash_digest = hash_digests[i]
+                
+                if re.search(regex_five_chars,hash_digest):
+                    keys_found += 1
+                    if keys_found == 64:
+                        return index
+                    else:
+                        break
+          
+        index += 1
 
-def part1(fav_num: int, destination: Point) -> int:
-    # shortest path
-    # Do a BFS
-    visited_points: set[Point] = set()
-    grid: dict[Point, str] = dict()
-    q: deque[tuple[Point,int]] = deque()
-    q.append((Point(1,1),0))
-    while True:
-        # get next item on q and get curr_point and distance to this point
-        next = q.popleft()
-        curr_point: Point = next[0]
-        distance: int = next[1]
         
-        # add to point to visited_points     
-        visited_points.add(curr_point)
-        
-        # if at destination - done, return distance
-        if curr_point == destination:
-            return distance
-        
-        # get possible neighbours
-        # for each one, if not already in grid, calculate if wall or space
-        for next_point in curr_point.neighbours():
-            if not next_point in grid.keys():
-                # calculate
-                x: int = next_point.x
-                y: int = next_point.y
-                binary: str = format((x*x + 3*x + 2*x*y + y + y*y) + fav_num, 'b')
-                if len([c for c in binary if c == '1']) % 2 == 0:
-                    grid[next_point] = '.'
-                else:
-                    grid[next_point] = '#'
-            
-            # if point is a space and not visited append to q    
-            if grid[next_point] == '.' and next_point not in visited_points:
-                q.append((next_point,distance+1))
-
-def part2(fav_num: int) -> int:
-    # Do a BFS
-    visited_points: set[Point] = set()
-    grid: dict[Point, str] = dict()
-    q: deque[tuple[Point,int]] = deque()
-    q.append((Point(1,1),0))
-    while len(q) > 0:
-        # get next item on q and get curr_point and distance to this point
-        next = q.popleft()
-        curr_point: Point = next[0]
-        distance: int = next[1]
-        
-        # add to point to visited_points     
-        visited_points.add(curr_point)
-        
-        # if taken 50 steps do not got any further
-        if distance == 50:
-            continue
-        
-        # get possible neighbours
-        # for each one, if not already in grid, calculate if wall or space
-        for next_point in curr_point.neighbours():
-            if not next_point in grid.keys():
-                # calculate
-                x: int = next_point.x
-                y: int = next_point.y
-                binary: str = format((x*x + 3*x + 2*x*y + y + y*y) + fav_num, 'b')
-                if len([c for c in binary if c == '1']) % 2 == 0:
-                    grid[next_point] = '.'
-                else:
-                    grid[next_point] = '#'
-            
-            # if point is a space and not visited append to q    
-            if grid[next_point] == '.' and next_point not in visited_points:
-                q.append((next_point,distance+1))
-    
-    return len(visited_points)
-
 def main():
-    fav_num: int = 1352 #10
-    destination: Point = Point(31,39) # Point(7,4) 
-    print(f"Part 1: {part1(fav_num, destination)}")
-    print(f"Part 2: {part2(fav_num)}")
+    salt: str = "ngcjuoqr"
+    print(f'Part 1: {solution(salt,1)}')
+    print(f'Part 2: {solution(salt,2)}')
 
 if __name__ == "__main__":
     main()

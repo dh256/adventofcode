@@ -1,7 +1,9 @@
 [project]
-name = "day14"
+name = "day15"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14.0"
-dependencies = []
+dependencies = [
+    "cryptography>=46.0.5",
+]
