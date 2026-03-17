@@ -14,7 +14,7 @@ class Point:
     x: int
     y: int
     
-    def next(self, direction: Direction):
+    def next(self, direction: Direction) -> Point:
         if direction == 'D':
             return Point(self.x,self.y+1)
         elif direction == 'U':
@@ -43,16 +43,16 @@ def valid_move(next_move: str, curr_pos: Point, direction: str) -> bool:
     return True
     
 def part1(passcode: str) -> str:
-    q = deque()
+    q: deque[tuple[Point, str, str]] = deque()
     q.append((Point(0,0),passcode,''))
     while len(q) > 0:    
         curr_pos, passcode, path = q.popleft()
         next_moves: str = md5(passcode.encode()).hexdigest()[0:4]
         for i, direction in enumerate(Direction):
             if valid_move(next_moves[i], curr_pos, direction):
-                new_path = path + direction
-                new_passcode = passcode + str(direction)
-                new_pos = curr_pos.next(direction)
+                new_path: str = path + direction
+                new_passcode: str = passcode + str(direction)
+                new_pos: Point = curr_pos.next(direction)
                 if new_pos == Point(3,3):
                     return new_path
                 q.append((new_pos,new_passcode,new_path))
