@@ -42,7 +42,8 @@ def valid_move(next_move: str, curr_pos: Point, direction: str) -> bool:
     
     return True
     
-def part1(passcode: str) -> str:
+def solution(passcode: str) -> tuple[str, int]:
+    paths: list[str] = list()
     q: deque[tuple[Point, str, str]] = deque()
     q.append((Point(0,0),passcode,''))
     while len(q) > 0:    
@@ -54,15 +55,17 @@ def part1(passcode: str) -> str:
                 new_passcode: str = passcode + str(direction)
                 new_pos: Point = curr_pos.next(direction)
                 if new_pos == Point(3,3):
-                    return new_path
+                    paths.append(new_path)
+                    continue
                 q.append((new_pos,new_passcode,new_path))
     else:
-        print('No path found!')
-        return ''
+        return paths[0], max([len(p) for p in paths])
 
 def main():
     passcode: str = 'njfxhljp'
-    print(f"Part 1: {part1(passcode)}")
+    answer = solution(passcode)
+    print(f"Part 1: {answer[0]}")
+    print(f"Part 2: {answer[1]}")
 
 if __name__ == "__main__":
     main()
