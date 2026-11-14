@@ -1,14 +1,14 @@
-from Computer import Computer, StopReason
-from Point2D import Point2D
+from IntCode import IntCode
 
-with open("input.txt","r") as program_data:
-    program = program_data.readline().strip('\n')
+def main():
+    input_file: str = "input.txt"
+    code: IntCode = IntCode(input_file)
+    painted, _ = code.execute(0)
+    print(f'Part 1: {painted}')
     
-    grid = dict()
-    startPoint = Point2D(0,0)
-    direction = 
-
-    # PART 1
-    computer = Computer(program,[0])
-    output = computer.run_program()
-    print(output[0])
+    code: IntCode = IntCode(input_file)
+    _, grid = code.execute(1)
+    print(f'Part 2: \n{grid}')
+    
+if __name__ == "__main__":
+    main()
